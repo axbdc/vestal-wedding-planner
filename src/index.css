@@ -1,0 +1,87 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 36 36% 97%;
+    --foreground: 28 22% 18%;
+    --card: 0 0% 100%;
+    --card-foreground: 28 22% 18%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 28 22% 18%;
+    --primary: 28 30% 55%;
+    --primary-foreground: 36 36% 97%;
+    --secondary: 30 25% 93%;
+    --secondary-foreground: 28 22% 18%;
+    --muted: 30 25% 93%;
+    --muted-foreground: 30 12% 49%;
+    --accent: 30 25% 93%;
+    --accent-foreground: 28 22% 18%;
+    --destructive: 2 39% 52%;
+    --destructive-foreground: 36 36% 97%;
+    --success: 130 16% 55%;
+    --success-foreground: 36 36% 97%;
+    --warning: 33 52% 64%;
+    --warning-foreground: 28 22% 18%;
+    --sage: 90 18% 60%;
+    --rose: 0 28% 74%;
+    --border: 33 28% 89%;
+    --input: 33 28% 89%;
+    --ring: 28 30% 55%;
+    --chart-1: 28 30% 55%;
+    --chart-2: 0 28% 74%;
+    --chart-3: 90 18% 60%;
+    --chart-4: 33 52% 64%;
+    --chart-5: 2 39% 52%;
+    --radius: 0.75rem;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+  body {
+    @apply bg-background text-foreground;
+    font-feature-settings: "ss01", "cv01";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+  }
+}
+
+@layer utilities {
+  .font-serif {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+  }
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+  .text-balance {
+    text-wrap: balance;
+  }
+  .scrollbar-thin::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-thumb {
+    background: hsl(var(--border));
+    border-radius: 3px;
+  }
+  .scrollbar-thin::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}

@@ -44,7 +44,9 @@
     "no": "Não",
     "print": "Imprimir",
     "export": "Exportar",
-    "import": "Importar"
+    "import": "Importar",
+    "exportPdf": "Exportar PDF",
+    "exportExcel": "Exportar Excel"
   },
   "landing": {
     "hero": "Planeie o vosso dia especial",

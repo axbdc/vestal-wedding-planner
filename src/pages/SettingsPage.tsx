@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Save, Plus, X, Globe2, Copy, Check } from 'lucide-react';
+import { Save, Plus, X, Globe2, Copy, Check, UserPlus, Mail, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useWedding } from '@/contexts/WeddingContext';
 import { useAuth } from '@/contexts/AuthContext';
 import { PageTitle } from '@/components/shared';
+import { useCollaborators, useInviteCollaborator, useRemoveCollaborator } from '@/hooks/useCollaborators';
 
 export default function SettingsPage() {
   const { t } = useTranslation();
@@ -93,6 +94,8 @@ export default function SettingsPage() {
           </CardContent>
         </Card>
 
+        <CollaboratorsCard weddingId={wedding.id} />
+
         <Card className="border-border/70 shadow-soft">
           <CardHeader><CardTitle className="font-serif text-3xl">{t('settings.profile')}</CardTitle></CardHeader>
           <CardContent className="space-y-5">
@@ -117,5 +120,68 @@ export default function SettingsPage() {
         </div>
       </form>
     </div>
+  );
+}
+
+function CollaboratorsCard({ weddingId }: { weddingId: string }) {
+  const { user } = useAuth();
+  const { data: collaborators = [], isLoading } = useCollaborators(weddingId);
+  const invite = useInviteCollaborator(weddingId);
+  const remove = useRemoveCollaborator(weddingId);
+  const [email, setEmail] = useState('');
+  const [error, setError] = useState<string | null>(null);
+
+  const handleInvite = () => {
+    setError(null);
+    const trimmed = email.trim();
+    if (!trimmed || !trimmed.includes('@')) {
+      setError('Introduza um email válido.');
+      return;
+    }
+    if (trimmed.toLowerCase() === user?.email?.toLowerCase()) {
+      setError('Esse é o vosso próprio email.');
+      return;
+    }
+    invite.mutate(trimmed, {
+      onSuccess: () => setEmail(''),
+      onError: (err: unknown) => setError(err instanceof Error ? err.message : 'Não foi possível convidar.'),
+    });
+  };
+
+  return (
+    <Card className="border-border/70 shadow-soft">
+      <CardHeader><CardTitle className="font-serif text-3xl">Gerir a dois</CardTitle></CardHeader>
+      <CardContent className="space-y-4">
+        <p className="text-sm text-muted-foreground">Convide o vosso parceiro/a para gerir este casamento com a própria conta. Basta convidar o email — quando essa pessoa criar conta (ou entrar) com esse email, passa a ver e editar tudo o que aqui está.</p>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <div className="relative flex-1">
+            <Mail className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="parceiro@email.com" className="h-11 rounded-xl pl-10" />
+          </div>
+          <Button type="button" onClick={handleInvite} disabled={invite.isPending} className="h-11 rounded-xl px-5">
+            {invite.isPending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <UserPlus className="mr-2 h-4 w-4" />}
+            Convidar
+          </Button>
+        </div>
+        {error && <p className="rounded-lg bg-destructive/10 px-4 py-2 text-sm text-destructive">{error}</p>}
+        {isLoading ? (
+          <p className="text-sm text-muted-foreground">A carregar...</p>
+        ) : collaborators.length > 0 ? (
+          <div className="space-y-2">
+            {collaborators.map((c) => (
+              <div key={c.id} className="flex items-center justify-between rounded-xl bg-muted/40 px-4 py-3">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-rose/25 font-serif text-sm">{c.email[0]?.toUpperCase()}</div>
+                  <span className="text-sm">{c.email}</span>
+                </div>
+                <button type="button" onClick={() => remove.mutate(c.id)} className="rounded-lg p-1.5 text-muted-foreground transition hover:bg-destructive/10 hover:text-destructive" title="Remover acesso"><X className="h-4 w-4" /></button>
+              </div>
+            ))}
+          </div>
+        ) : (
+          <p className="text-xs text-muted-foreground">Ainda não convidaram ninguém.</p>
+        )}
+      </CardContent>
+    </Card>
   );
 }

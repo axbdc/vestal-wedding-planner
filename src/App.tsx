@@ -6,8 +6,10 @@ import {
   ArrowRight, CalendarDays, Check, ChevronDown, CircleDollarSign, ClipboardList, Clock3,
   Crown, Gift, Globe2, Heart, LayoutDashboard, LogOut, Menu, MapPin, MoreHorizontal,
   Search, Settings, Sparkles, Table2, Users, UserRound, UsersRound, UtensilsCrossed, X,
-  Loader2,
+  Loader2, FileDown, FileSpreadsheet, HelpCircle,
 } from 'lucide-react';
+import { exportToExcel, exportToPDF } from '@/lib/export';
+import OnboardingTour, { TOUR_STORAGE_KEY } from '@/components/OnboardingTour';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
@@ -60,6 +62,42 @@ function FloralOrnament({ className = '' }: { className?: string }) {
   return <div className={`pointer-events-none select-none font-serif text-3xl tracking-[0.35em] text-primary/30 ${className}`}>✧ ❧ ✧</div>;
 }
 
+function HeroIllustration() {
+  return (
+    <svg
+      viewBox="0 0 320 320"
+      className="absolute left-1/2 top-[8%] w-[78%] -translate-x-1/2"
+      fill="none"
+      aria-hidden="true"
+    >
+      {/* Laurel sprig — left */}
+      <g stroke="#8a9a72" strokeWidth="2.5" strokeLinecap="round" opacity="0.75">
+        <path d="M60 250c30-6 55-24 66-52" />
+        <ellipse cx="66" cy="244" rx="10" ry="5" transform="rotate(-32 66 244)" fill="#8a9a72" fillOpacity="0.55" stroke="none" />
+        <ellipse cx="82" cy="228" rx="10" ry="5" transform="rotate(-24 82 228)" fill="#8a9a72" fillOpacity="0.55" stroke="none" />
+        <ellipse cx="97" cy="211" rx="10" ry="5" transform="rotate(-16 97 211)" fill="#8a9a72" fillOpacity="0.55" stroke="none" />
+        <ellipse cx="110" cy="192" rx="9" ry="4.5" transform="rotate(-8 110 192)" fill="#8a9a72" fillOpacity="0.55" stroke="none" />
+      </g>
+      {/* Laurel sprig — right (mirrored) */}
+      <g stroke="#8a9a72" strokeWidth="2.5" strokeLinecap="round" opacity="0.75">
+        <path d="M260 250c-30-6-55-24-66-52" />
+        <ellipse cx="254" cy="244" rx="10" ry="5" transform="rotate(32 254 244)" fill="#8a9a72" fillOpacity="0.55" stroke="none" />
+        <ellipse cx="238" cy="228" rx="10" ry="5" transform="rotate(24 238 228)" fill="#8a9a72" fillOpacity="0.55" stroke="none" />
+        <ellipse cx="223" cy="211" rx="10" ry="5" transform="rotate(16 223 211)" fill="#8a9a72" fillOpacity="0.55" stroke="none" />
+        <ellipse cx="210" cy="192" rx="9" ry="4.5" transform="rotate(8 210 192)" fill="#8a9a72" fillOpacity="0.55" stroke="none" />
+      </g>
+      {/* Interlocking wedding rings */}
+      <circle cx="140" cy="120" r="46" stroke="#fdfbf8" strokeWidth="7" />
+      <circle cx="182" cy="120" r="46" stroke="#c98a8a" strokeWidth="7" />
+      <circle cx="140" cy="120" r="46" stroke="#594637" strokeWidth="1" strokeOpacity="0.25" />
+      <circle cx="182" cy="120" r="46" stroke="#594637" strokeWidth="1" strokeOpacity="0.25" />
+      {/* Tiny blossoms at the base of each sprig */}
+      <circle cx="58" cy="252" r="4.5" fill="#d4a5a5" />
+      <circle cx="262" cy="252" r="4.5" fill="#d4a5a5" />
+    </svg>
+  );
+}
+
 function Logo({ light = false }: { light?: boolean }) {
   return <Link to="/" className={`flex items-center gap-3 ${light ? 'text-white' : 'text-foreground'}`}><span className={`flex h-9 w-9 items-center justify-center rounded-full ${light ? 'bg-white/15' : 'bg-primary/10'}`}><Crown className="h-4 w-4" /></span><span className="font-serif text-3xl font-semibold tracking-wide">Vestal</span></Link>;
 }
@@ -70,10 +108,10 @@ function Landing() {
   return <main className="min-h-screen overflow-hidden bg-background">
     <section className="relative min-h-[680px] px-6 pb-20 pt-6 sm:px-10 lg:px-16">
       <div className="absolute inset-0 overflow-hidden"><div className="absolute -right-32 -top-40 h-[620px] w-[620px] rounded-full bg-rose/20 blur-3xl" /><div className="absolute -left-52 bottom-0 h-[520px] w-[520px] rounded-full bg-sage/20 blur-3xl" /></div>
-      <nav className="relative z-10 mx-auto flex max-w-7xl items-center justify-between"><Logo /><div className="flex items-center gap-3"><LanguageToggle />{isAuthenticated ? <Link to="/app"><Button className="rounded-full px-5">{t('landing.enter')} <ArrowRight className="ml-2 h-4 w-4" /></Button></Link> : <><Link to="/login" className="hidden text-sm font-medium text-muted-foreground transition hover:text-foreground sm:block">{t('login.submit')}</Link><Link to="/login"><Button className="rounded-full px-5">{t('landing.enter')} <ArrowRight className="ml-2 h-4 w-4" /></Button></Link></>}</div></nav>
+      <nav className="relative z-10 mx-auto flex max-w-7xl items-center justify-between"><Logo /><div className="flex items-center gap-3"><LanguageToggle /><Link to={isAuthenticated ? '/app' : '/login'}><Button className="rounded-full px-5">{t('landing.enter')} <ArrowRight className="ml-2 h-4 w-4" /></Button></Link></div></nav>
       <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-16 pt-24 lg:grid-cols-[1fr_0.9fr] lg:pt-28">
         <div className="animate-slide-up"><div className="mb-6 flex items-center gap-3 text-xs font-medium uppercase tracking-[0.28em] text-primary"><span className="h-px w-10 bg-primary" /> Est. 2026</div><h1 className="max-w-2xl font-serif text-6xl font-medium leading-[0.92] tracking-tight text-foreground sm:text-8xl">{t('landing.hero')}</h1><p className="mt-8 max-w-lg text-lg leading-8 text-muted-foreground">{t('landing.subtitle')}</p><div className="mt-10 flex flex-wrap items-center gap-4"><Link to="/login"><Button size="lg" className="rounded-full px-7">{t('landing.enter')} <ArrowRight className="ml-2 h-4 w-4" /></Button></Link></div></div>
-        <div className="relative mx-auto w-full max-w-md animate-scale-in"><div className="absolute -inset-6 rounded-[48%] border border-primary/15" /><div className="absolute -inset-12 rounded-[48%] border border-primary/10" /><div className="relative aspect-[4/5] overflow-hidden rounded-[42%] bg-[#e8ded2] shadow-warm"><div className="absolute inset-0 bg-[radial-gradient(circle_at_32%_25%,rgba(255,255,255,.8),transparent_32%),linear-gradient(145deg,#e8ded2,#c8aa91)]" /><div className="absolute left-[12%] top-[17%] h-52 w-36 rotate-[-16deg] rounded-[55%_45%_48%_52%] border-2 border-white/50 bg-[#f5eee7]/60 shadow-xl" /><div className="absolute right-[11%] top-[24%] h-60 w-40 rotate-[15deg] rounded-[50%_50%_46%_54%] border-2 border-white/50 bg-[#d4a5a5]/60 shadow-xl" /><div className="absolute bottom-[8%] left-[28%] h-44 w-44 rounded-full bg-sage/60 blur-sm" /><div className="absolute inset-x-0 bottom-10 text-center"><p className="font-serif text-4xl italic text-[#594637]">Vestal</p><p className="mt-2 text-[10px] uppercase tracking-[0.3em] text-[#594637]/70">The beginning of forever</p></div></div></div>
+        <div className="relative mx-auto w-full max-w-md animate-scale-in"><div className="absolute -inset-6 rounded-[48%] border border-primary/15" /><div className="absolute -inset-12 rounded-[48%] border border-primary/10" /><div className="relative aspect-[4/5] overflow-hidden rounded-[42%] bg-[#e8ded2] shadow-warm"><div className="absolute inset-0 bg-[radial-gradient(circle_at_32%_25%,rgba(255,255,255,.8),transparent_32%),linear-gradient(145deg,#e8ded2,#c8aa91)]" /><HeroIllustration /><div className="absolute inset-x-0 bottom-10 text-center"><p className="font-serif text-4xl italic text-[#594637]">Vestal</p><p className="mt-2 text-[10px] uppercase tracking-[0.3em] text-[#594637]/70">The beginning of forever</p></div></div></div>
       </div>
     </section>
     <section className="border-t border-border/60 bg-white/60 px-6 py-20 sm:px-10 lg:px-16"><div className="mx-auto max-w-7xl"><div className="mb-12 text-center"><FloralOrnament /><h2 className="mt-3 font-serif text-5xl text-foreground">Everything in its place</h2></div><div className="grid gap-5 md:grid-cols-3"><Feature icon={Users} title={t('landing.feature1')} description={t('landing.feature1Desc')} tone="rose" /><Feature icon={CircleDollarSign} title={t('landing.feature2')} description={t('landing.feature2Desc')} tone="sage" /><Feature icon={CalendarDays} title={t('landing.feature3')} description={t('landing.feature3Desc')} tone="taupe" /></div></div></section>
@@ -90,6 +128,9 @@ function Login() {
   const navigate = useNavigate();
   const [mode, setMode] = useState<'login' | 'signup'>('login');
   const [name, setName] = useState('');
+  const [brideName, setBrideName] = useState('');
+  const [groomName, setGroomName] = useState('');
+  const [weddingDate, setWeddingDate] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -103,7 +144,7 @@ function Login() {
     setLoading(true);
     const result = mode === 'login'
       ? await signIn(email, password)
-      : await signUp(email, password, name);
+      : await signUp(email, password, name, brideName, groomName, weddingDate);
     setLoading(false);
     if (result.error) {
       setError(result.error);
@@ -121,7 +162,14 @@ function Login() {
         <h1 className="mt-4 font-serif text-6xl leading-none">{mode === 'login' ? t('login.title') : 'Criar conta'}</h1>
         <p className="mt-4 text-muted-foreground">{mode === 'login' ? t('login.subtitle') : 'Comecem a planear o vosso dia especial.'}</p>
         <form onSubmit={handleSubmit} className="mt-10 space-y-5">
-          {mode === 'signup' && <label className="block text-sm font-medium">Nome<Input value={name} onChange={(e) => setName(e.target.value)} placeholder="O vosso nome" className="mt-2 h-12 rounded-xl bg-white" required /></label>}
+          {mode === 'signup' && <>
+            <label className="block text-sm font-medium">Nome<Input value={name} onChange={(e) => setName(e.target.value)} placeholder="O vosso nome" className="mt-2 h-12 rounded-xl bg-white" required /></label>
+            <div className="grid grid-cols-2 gap-4">
+              <label className="block text-sm font-medium">Nome da noiva<Input value={brideName} onChange={(e) => setBrideName(e.target.value)} placeholder="Ana" className="mt-2 h-12 rounded-xl bg-white" required /></label>
+              <label className="block text-sm font-medium">Nome do noivo<Input value={groomName} onChange={(e) => setGroomName(e.target.value)} placeholder="João" className="mt-2 h-12 rounded-xl bg-white" required /></label>
+            </div>
+            <label className="block text-sm font-medium">Data do casamento<Input type="date" value={weddingDate} onChange={(e) => setWeddingDate(e.target.value)} className="mt-2 h-12 rounded-xl bg-white" required /></label>
+          </>}
           <label className="block text-sm font-medium">{t('login.email')}<Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="ana@email.com" className="mt-2 h-12 rounded-xl bg-white" required /></label>
           <label className="block text-sm font-medium">{t('login.password')}<Input type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" className="mt-2 h-12 rounded-xl bg-white" required minLength={6} /></label>
           {error && <p className="rounded-lg bg-destructive/10 px-4 py-2 text-sm text-destructive">{error}</p>}
@@ -140,6 +188,18 @@ function AppShell() {
   const { wedding, isLoading: weddingLoading } = useWedding();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [showTour, setShowTour] = useState(false);
+
+  useEffect(() => {
+    if (weddingLoading) return;
+    if (!localStorage.getItem(TOUR_STORAGE_KEY)) {
+      const timer = setTimeout(() => { setMobileOpen(true); setShowTour(true); }, 500);
+      return () => clearTimeout(timer);
+    }
+  }, [weddingLoading]);
+
+  const closeTour = () => { setShowTour(false); setMobileOpen(false); };
+  const startTour = () => { setMobileOpen(true); setShowTour(true); };
 
   if (weddingLoading) {
     return <div className="flex min-h-screen items-center justify-center"><Loader2 className="h-8 w-8 animate-spin text-primary" /></div>;
@@ -149,15 +209,16 @@ function AppShell() {
   const coupleName = wedding.brideName || wedding.groomName ? `${wedding.brideName} & ${wedding.groomName}` : 'O vosso casamento';
 
   return <div className="min-h-screen bg-background">
+    {showTour && <OnboardingTour onDone={closeTour} />}
     <aside className={`fixed inset-y-0 left-0 z-40 flex w-64 flex-col border-r border-border/70 bg-[#fbf8f3] p-5 transition-transform lg:translate-x-0 ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}`}>
       <div className="flex items-center justify-between"><Logo /><button className="lg:hidden" onClick={() => setMobileOpen(false)}><X className="h-5 w-5" /></button></div>
-      <div className="mt-10 flex-1 space-y-1">{navItems.map(({ key, path, icon: Icon }) => { const active = location.pathname === path || (path !== '/app' && location.pathname.startsWith(path)); return <Link key={key} to={path} onClick={() => setMobileOpen(false)} className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm transition ${active ? 'bg-primary text-primary-foreground shadow-soft' : 'text-muted-foreground hover:bg-primary/10 hover:text-foreground'}`}><Icon className="h-[18px] w-[18px]" />{t(`nav.${key}`)}</Link>; })}</div>
-      <div className="rounded-2xl bg-primary/10 p-4"><div className="flex items-center gap-2 text-primary"><Heart className="h-4 w-4 fill-current" /><span className="text-xs font-medium uppercase tracking-wider">{t('dashboard.daysUntil')}</span></div><p className="mt-1 font-serif text-4xl text-foreground">{days}</p><p className="mt-1 truncate text-xs text-muted-foreground">{coupleName}</p></div>
+      <div className="mt-10 flex-1 space-y-1">{navItems.map(({ key, path, icon: Icon }) => { const active = location.pathname === path || (path !== '/app' && location.pathname.startsWith(path)); return <Link key={key} to={path} data-tour={`nav-${key}`} onClick={() => setMobileOpen(false)} className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm transition ${active ? 'bg-primary text-primary-foreground shadow-soft' : 'text-muted-foreground hover:bg-primary/10 hover:text-foreground'}`}><Icon className="h-[18px] w-[18px]" />{t(`nav.${key}`)}</Link>; })}</div>
+      <div data-tour="sidebar-countdown" className="rounded-2xl bg-primary/10 p-4"><div className="flex items-center gap-2 text-primary"><Heart className="h-4 w-4 fill-current" /><span className="text-xs font-medium uppercase tracking-wider">{t('dashboard.daysUntil')}</span></div><p className="mt-1 font-serif text-4xl text-foreground">{days}</p><p className="mt-1 truncate text-xs text-muted-foreground">{coupleName}</p></div>
     </aside>
     <div className="lg:pl-64">
       <header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-border/60 bg-background/85 px-4 backdrop-blur-md sm:px-8">
         <div className="flex items-center gap-3"><button className="rounded-lg p-2 hover:bg-muted lg:hidden" onClick={() => setMobileOpen(true)}><Menu className="h-5 w-5" /></button><div className="hidden items-center gap-2 text-sm text-muted-foreground sm:flex"><span>Vestal</span><span>/</span><span className="text-foreground">{t(`nav.${navItems.find((n) => location.pathname === n.path || (n.path !== '/app' && location.pathname.startsWith(n.path)))?.key ?? 'dashboard'}`)}</span></div></div>
-        <div className="flex items-center gap-3"><LanguageToggle /><div className="hidden items-center gap-3 border-l border-border pl-3 sm:flex"><div className="flex h-9 w-9 items-center justify-center rounded-full bg-rose/30 font-serif text-lg">{(user?.name ?? '?')[0]?.toUpperCase()}</div><div className="hidden text-left md:block"><p className="text-sm font-medium">{user?.name ?? ''}</p><p className="text-xs text-muted-foreground">{coupleName}</p></div><button onClick={logout} title="Logout"><LogOut className="h-4 w-4 text-muted-foreground" /></button></div></div>
+        <div className="flex items-center gap-3"><button onClick={startTour} title="Ver tour guiado" className="flex items-center gap-2 rounded-full border border-border bg-white/70 px-3 py-2 text-xs font-medium text-foreground transition hover:bg-white"><HelpCircle className="h-4 w-4 text-primary" /><span className="hidden sm:inline">Tour</span></button><LanguageToggle /><div className="hidden items-center gap-3 border-l border-border pl-3 sm:flex"><div className="flex h-9 w-9 items-center justify-center rounded-full bg-rose/30 font-serif text-lg">{(user?.name ?? '?')[0]?.toUpperCase()}</div><div className="hidden text-left md:block"><p className="text-sm font-medium">{user?.name ?? ''}</p><p className="text-xs text-muted-foreground">{coupleName}</p></div><button onClick={logout} title="Logout"><LogOut className="h-4 w-4 text-muted-foreground" /></button></div></div>
       </header>
       <main className="mx-auto max-w-7xl p-4 sm:p-8"><Routes>
         <Route index element={<Dashboard />} />
@@ -207,11 +268,24 @@ function InfoRow({ icon: Icon, label, value }: { icon: typeof CalendarDays; labe
 
 function Guests() {
   const { t } = useTranslation();
-  const { weddingId } = useWedding();
+  const { weddingId, wedding } = useWedding();
   const { data: guests = [], isLoading } = useGuests(weddingId);
   const [query, setQuery] = useState('');
   const filtered = guests.filter((g) => `${g.firstName} ${g.lastName}`.toLowerCase().includes(query.toLowerCase()) || g.email.toLowerCase().includes(query.toLowerCase()));
-  return <div className="animate-fade-in"><PageTitle eyebrow={t('nav.guests')} title={t('guests.title')} description={`${guests.length} ${t('guests.title').toLowerCase()}`} action={<Button className="rounded-full"><Users className="mr-2 h-4 w-4" />{t('guests.add')}</Button>} /><Card className="border-border/70 shadow-soft"><CardContent className="p-4 sm:p-6"><div className="mb-5 flex flex-col gap-3 sm:flex-row"><div className="relative flex-1"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('common.search')} className="h-11 rounded-xl pl-10" /></div><Button variant="outline" className="rounded-xl"><ChevronDown className="mr-2 h-4 w-4" />{t('common.filter')}</Button></div><div className="overflow-x-auto"><table className="w-full min-w-[720px] text-sm"><thead><tr className="border-b border-border text-left text-xs uppercase tracking-wider text-muted-foreground"><th className="px-3 py-3">{t('common.name')}</th><th className="px-3 py-3">{t('guests.side')}</th><th className="px-3 py-3">{t('guests.relationship')}</th><th className="px-3 py-3">{t('guests.rsvpStatus')}</th><th className="px-3 py-3">{t('guests.table')}</th><th className="px-3 py-3" /></tr></thead><tbody>{isLoading ? <tr><td colSpan={6} className="p-10 text-center text-muted-foreground">{t('common.loading')}</td></tr> : filtered.map((guest) => <GuestRow key={guest.id} guest={guest} />)}</tbody></table></div></CardContent></Card></div>;
+  const coupleLabel = wedding.brideName || wedding.groomName ? `${wedding.brideName} & ${wedding.groomName}` : '';
+  const exportRows = () => guests.map((g) => ({
+    Nome: `${g.firstName} ${g.lastName}`,
+    Email: g.email,
+    Telefone: g.phone,
+    Lado: t(`guests.${g.side}`),
+    Relação: t(`guests.${g.relationship}`),
+    RSVP: t(`dashboard.${g.rsvpStatus}`),
+    Menu: g.menuChoice ?? '',
+    Acompanhante: g.plusOneName ?? (g.plusOneAllowed ? 'Permitido' : 'Não'),
+  }));
+  const handleExportExcel = () => exportToExcel('convidados', 'Convidados', exportRows());
+  const handleExportPdf = () => exportToPDF('convidados', t('guests.title'), coupleLabel, exportRows());
+  return <div className="animate-fade-in"><PageTitle eyebrow={t('nav.guests')} title={t('guests.title')} description={`${guests.length} ${t('guests.title').toLowerCase()}`} action={<div className="flex flex-wrap items-center gap-2"><Button variant="outline" size="sm" className="rounded-full" onClick={handleExportPdf} disabled={!guests.length}><FileDown className="mr-2 h-4 w-4" />{t('common.exportPdf')}</Button><Button variant="outline" size="sm" className="rounded-full" onClick={handleExportExcel} disabled={!guests.length}><FileSpreadsheet className="mr-2 h-4 w-4" />{t('common.exportExcel')}</Button><Button className="rounded-full"><Users className="mr-2 h-4 w-4" />{t('guests.add')}</Button></div>} /><Card className="border-border/70 shadow-soft"><CardContent className="p-4 sm:p-6"><div className="mb-5 flex flex-col gap-3 sm:flex-row"><div className="relative flex-1"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder={t('common.search')} className="h-11 rounded-xl pl-10" /></div><Button variant="outline" className="rounded-xl"><ChevronDown className="mr-2 h-4 w-4" />{t('common.filter')}</Button></div><div className="overflow-x-auto"><table className="w-full min-w-[720px] text-sm"><thead><tr className="border-b border-border text-left text-xs uppercase tracking-wider text-muted-foreground"><th className="px-3 py-3">{t('common.name')}</th><th className="px-3 py-3">{t('guests.side')}</th><th className="px-3 py-3">{t('guests.relationship')}</th><th className="px-3 py-3">{t('guests.rsvpStatus')}</th><th className="px-3 py-3">{t('guests.table')}</th><th className="px-3 py-3" /></tr></thead><tbody>{isLoading ? <tr><td colSpan={6} className="p-10 text-center text-muted-foreground">{t('common.loading')}</td></tr> : filtered.map((guest) => <GuestRow key={guest.id} guest={guest} />)}</tbody></table></div></CardContent></Card></div>;
 }
 function GuestRow({ guest }: { guest: Guest }) {
   const { t } = useTranslation();

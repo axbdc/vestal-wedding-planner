@@ -6,7 +6,7 @@ interface AuthContextValue {
   user: User | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  signUp: (email: string, password: string, name: string) => Promise<{ error: string | null }>;
+  signUp: (email: string, password: string, name: string, brideName: string, groomName: string, weddingDate: string) => Promise<{ error: string | null }>;
   signIn: (email: string, password: string) => Promise<{ error: string | null }>;
   login: (email: string) => Promise<{ error: string | null }>;
   logout: () => Promise<void>;
@@ -26,6 +26,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           email: session.user.email ?? '',
           name: (session.user.user_metadata?.name as string) ?? '',
           avatar: null,
+          brideName: (session.user.user_metadata?.brideName as string) ?? undefined,
+          groomName: (session.user.user_metadata?.groomName as string) ?? undefined,
+          weddingDate: (session.user.user_metadata?.weddingDate as string) ?? undefined,
         });
       }
       setIsLoading(false);
@@ -39,6 +42,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             email: session.user.email ?? '',
             name: (session.user.user_metadata?.name as string) ?? '',
             avatar: null,
+            brideName: (session.user.user_metadata?.brideName as string) ?? undefined,
+            groomName: (session.user.user_metadata?.groomName as string) ?? undefined,
+            weddingDate: (session.user.user_metadata?.weddingDate as string) ?? undefined,
           });
         } else {
           setUser(null);
@@ -50,11 +56,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => subscription.unsubscribe();
   }, []);
 
-  const signUp = async (email: string, password: string, name: string) => {
+  const signUp = async (email: string, password: string, name: string, brideName: string, groomName: string, weddingDate: string) => {
     const { data, error } = await supabase.auth.signUp({
       email,
       password,
-      options: { data: { name } },
+      options: { data: { name, brideName, groomName, weddingDate } },
     });
     if (error) return { error: error.message };
     if (data.user) {
@@ -63,6 +69,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         email: data.user.email ?? email,
         name,
         avatar: null,
+        brideName,
+        groomName,
+        weddingDate,
       });
     }
     return { error: null };
@@ -77,6 +86,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         email: data.user.email ?? email,
         name: (data.user.user_metadata?.name as string) ?? '',
         avatar: null,
+        brideName: (data.user.user_metadata?.brideName as string) ?? undefined,
+        groomName: (data.user.user_metadata?.groomName as string) ?? undefined,
+        weddingDate: (data.user.user_metadata?.weddingDate as string) ?? undefined,
       });
     }
     return { error: null };

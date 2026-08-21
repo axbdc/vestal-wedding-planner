@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useEffect, useCallback, type React
 import type { Wedding } from '@/types/wedding';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
+import type { User } from '@/types/user';
 
 interface WeddingContextValue {
   weddingId: string;
@@ -33,8 +34,9 @@ export function WeddingProvider({ children }: { children: ReactNode }) {
   const [wedding, setWeddingState] = useState<Wedding>(emptyWedding);
   const [isLoading, setIsLoading] = useState(true);
 
-  const loadWedding = useCallback(async (userId: string) => {
-    const { data, error } = await supabase
+  const loadWedding = useCallback(async (authUser: User) => {
+    const userId = authUser.id;
+    const { data: ownData, error } = await supabase
       .from('weddings')
       .select('*')
       .eq('user_id', userId)
@@ -44,6 +46,26 @@ export function WeddingProvider({ children }: { children: ReactNode }) {
       console.error('Error loading wedding:', error);
       setIsLoading(false);
       return;
+    }
+
+    let data = ownData;
+
+    // Not an owner of any wedding yet — see if a partner invited them as a collaborator.
+    if (!data && authUser.email) {
+      const { data: invite } = await supabase
+        .from('wedding_collaborators')
+        .select('wedding_id')
+        .ilike('email', authUser.email)
+        .limit(1)
+        .maybeSingle();
+      if (invite?.wedding_id) {
+        const { data: sharedWedding } = await supabase
+          .from('weddings')
+          .select('*')
+          .eq('id', invite.wedding_id)
+          .maybeSingle();
+        if (sharedWedding) data = sharedWedding;
+      }
     }
 
     if (data) {
@@ -63,15 +85,18 @@ export function WeddingProvider({ children }: { children: ReactNode }) {
         engagementDate: data.engagement_date ?? emptyWedding.engagementDate,
       });
     } else {
-      // Create a new wedding for this user
+      // Create a new wedding for this user, seeded from what they entered at signup
       const slug = userId.slice(0, 8);
+      const brideName = authUser.brideName ?? '';
+      const groomName = authUser.groomName ?? '';
+      const weddingDate = authUser.weddingDate || emptyWedding.weddingDate;
       const { data: newWedding, error: insertError } = await supabase
         .from('weddings')
         .insert({
           user_id: userId,
-          bride_name: '',
-          groom_name: '',
-          wedding_date: emptyWedding.weddingDate,
+          bride_name: brideName,
+          groom_name: groomName,
+          wedding_date: weddingDate,
           venue: '',
           cocktail_time: '',
           ceremony_time: '',
@@ -91,9 +116,9 @@ export function WeddingProvider({ children }: { children: ReactNode }) {
         setWeddingState({
           id: newWedding.id,
           slug: newWedding.slug ?? '',
-          brideName: '',
-          groomName: '',
-          weddingDate: newWedding.wedding_date ?? emptyWedding.weddingDate,
+          brideName: newWedding.bride_name ?? brideName,
+          groomName: newWedding.groom_name ?? groomName,
+          weddingDate: newWedding.wedding_date ?? weddingDate,
           venue: '',
           cocktailTime: '',
           ceremonyTime: '',
@@ -111,7 +136,7 @@ export function WeddingProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (isAuthenticated && user) {
       setIsLoading(true);
-      loadWedding(user.id);
+      loadWedding(user);
     } else {
       setWeddingState(emptyWedding);
       setIsLoading(false);

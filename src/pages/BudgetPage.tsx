@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Plus, X, CircleDollarSign, Wallet, PiggyBank, TrendingDown } from 'lucide-react';
+import { Plus, X, CircleDollarSign, Wallet, PiggyBank, TrendingDown, FileDown, FileSpreadsheet } from 'lucide-react';
+import { exportToExcel, exportToPDF } from '@/lib/export';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -25,11 +26,25 @@ const categoryLabels: Record<BudgetCategory, string> = {
 
 export default function BudgetPage() {
   const { t } = useTranslation();
-  const { weddingId } = useWedding();
+  const { weddingId, wedding } = useWedding();
   const { data: items = [] } = useBudgetItems(weddingId);
   const createItem = useCreateBudgetItem(weddingId);
   const deleteItem = useDeleteBudgetItem(weddingId);
   const [dialogOpen, setDialogOpen] = useState(false);
+
+  const exportRows = () => items.map((item) => ({
+    Categoria: categoryLabels[item.category],
+    Descrição: item.description,
+    Previsto: item.estimated,
+    Real: item.actual,
+    Sinal: item.deposit,
+    Saldo: item.balance,
+    'Data de pagamento': item.paidDate ?? '',
+    Método: item.paymentMethod ? t(`budget.${item.paymentMethod}`) : '',
+  }));
+  const coupleLabel = wedding.brideName || wedding.groomName ? `${wedding.brideName} & ${wedding.groomName}` : '';
+  const handleExportExcel = () => exportToExcel('orcamento', 'Orçamento', exportRows());
+  const handleExportPdf = () => exportToPDF('orcamento', t('budget.title'), coupleLabel, exportRows());
 
   const totalEstimated = items.reduce((s, i) => s + i.estimated, 0);
   const totalActual = items.reduce((s, i) => s + i.actual, 0);
@@ -53,7 +68,11 @@ export default function BudgetPage() {
       <PageTitle
         eyebrow={t('nav.budget')}
         title={t('budget.title')}
-        action={<Button className="rounded-full" onClick={() => setDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />{t('budget.addItem')}</Button>}
+        action={<div className="flex flex-wrap items-center gap-2">
+          <Button variant="outline" size="sm" className="rounded-full" onClick={handleExportPdf} disabled={!items.length}><FileDown className="mr-2 h-4 w-4" />{t('common.exportPdf')}</Button>
+          <Button variant="outline" size="sm" className="rounded-full" onClick={handleExportExcel} disabled={!items.length}><FileSpreadsheet className="mr-2 h-4 w-4" />{t('common.exportExcel')}</Button>
+          <Button className="rounded-full" onClick={() => setDialogOpen(true)}><Plus className="mr-2 h-4 w-4" />{t('budget.addItem')}</Button>
+        </div>}
       />
 
       <div className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
